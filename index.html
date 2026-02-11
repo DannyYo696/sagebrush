@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sagebrush Wealth FZE | Regulated Digital Asset Wealth Management</title>
+    
+    <!-- Fonts: Poppins (ExtraLight, Regular, SemiBold) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:ExtraLight,Light,Regular,SemiBold&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS (via CDN for standalone execution) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- GSAP for High-End Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            blue: '#0096FF',
+                            gold: '#FFBC41',
+                            orange: '#FB5A30',
+                            mint: '#B8FCBF',
+                            dark: '#004638',
+                            darker: '#002820',
+                        }
+                    },
+                    backgroundImage: {
+                        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Styles */
+        body {
+            background-color: #004638;
+            color: #ffffff;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        html { scroll-behavior: smooth; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #004638; }
+        ::-webkit-scrollbar-thumb { background: #0096FF; border-radius: 4px; }
+        
+        .grain-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+            z-index: 50;
+        }
+
+        .nav-blur {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            background: rgba(0, 70, 56, 0.8);
+        }
+
+        .client-card {
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.6s ease;
+        }
+        .client-card:hover { transform: scale(1.02); border-color: #0096FF; }
+
+        @keyframes loading { 0% { transform: translateX(-100%); } 100% { transform: translateX(400%); } }
+        
+        /* 3D Visualizers Common Styles */
+        .perspective-container { perspective: 1200px; }
+        .visualizer-wrapper {
+            transform-style: preserve-3d;
+            transition: transform 0.1s ease-out;
+            width: 100%; height: 100%;
+            display: flex; align-items: center; justify-content: center;
+        }
+        
+        .glass-card { 
+            background: rgba(255, 255, 255, 0.03); 
+            border: 1px solid rgba(255, 255, 255, 0.08); 
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        /* --- HERO SPECIFIC ANIMATIONS --- */
+        
+        /* Floating Animation for cards */
+        @keyframes float-card {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* Pulse for core */
+        @keyframes pulse-core {
+            0% { box-shadow: 0 0 20px rgba(255, 188, 65, 0.2); transform: scale(1); }
+            50% { box-shadow: 0 0 50px rgba(255, 188, 65, 0.5); transform: scale(1.05); }
+            100% { box-shadow: 0 0 20px rgba(255, 188, 65, 0.2); transform: scale(1); }
+        }
+
+        @keyframes orbit-slow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* --- PLATFORM SPECIFIC ANIMATIONS --- */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.4; transform: scale(1); box-shadow: 0 0 5px currentColor; }
+            50% { opacity: 1; transform: scale(1.3); box-shadow: 0 0 15px currentColor; }
+        }
+        .anim-float { animation: float 6s ease-in-out infinite; }
+        .anim-pulse { animation: pulse-glow 3s infinite; }
+        
+    </style>
+</head>
+<body class="selection:bg-brand-blue selection:text-white">
+
+    <div class="grain-overlay"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 nav-blur border-b border-white/10 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <a href="/">
+                <div class="font-semibold text-xl tracking-tight text-white">
+                    <img src="https://raw.githubusercontent.com/DannyYo696/svillage/b01dd224e847135fc6b636c8cd74e60c397d6a59/Sagebrush%20white.png" alt="" style="width: 190px;">
+                </div>
+                </a>
+            </div>
+            <div class="hidden md:flex items-center gap-10 text-sm font-light tracking-wide text-gray-300">
+                <a href="#philosophy" class="hover:text-brand-blue transition-colors duration-300">Philosophy</a>
+                <a href="#products" class="hover:text-brand-blue transition-colors duration-300">Products</a>
+                <a href="#compliance" class="hover:text-brand-blue transition-colors duration-300">Compliance</a>
+                <a href="#footer" class="hover:text-brand-blue transition-colors duration-300">Contact Us</a>
+                <a href="#contact" class="px-6 py-2.5 border border-white/20 rounded-full hover:bg-white hover:text-brand-dark transition-all duration-300">
+                    Get Started
+                </a>
+                
+            </div>
+        </div>
+    </nav>
+
+    <!-- 1. Hero Section (UPDATED WITH ANIMATION) -->
+    <section class="relative min-h-[90vh] flex items-center px-6 pt-24 pb-12 overflow-hidden">
+  
+  <!-- Background Glow -->
+  <div class="absolute top-[-20%] right-[-10%] w-[800px] h-[800px] bg-brand-blue/10 rounded-full blur-[120px] pointer-events-none animate-pulse-slow"></div>
+
+  <div class="max-w-7xl mx-auto w-full relative z-10">
+    
+    <!-- GRID -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+
+      <!-- LEFT: TEXT CONTENT -->
+      <div>
+        <div class="overflow-hidden">
+          <h1 class="hero-title text-4xl md:text-6xl lg:text-7xl font-extralight leading-[1.2] tracking-tight text-white translate-y-full opacity-0">
+            Regulated Digital<br>
+            <span class="font-semibold text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400">
+              Asset Management
+            </span>
+          </h1>
+        </div>
+
+        <div class="mt-8 md:mt-12 max-w-2xl overflow-hidden">
+          <p class="hero-subtitle text-base md:text-xl font-light text-gray-300 leading-relaxed translate-y-full opacity-0">
+            Bringing discipline, structure, and long-term thinking to digital asset investing.
+            Compliance-first. Capital preservation focused.
+          </p>
+        </div>
+
+        <div class="mt-12 flex flex-col sm:flex-row gap-6 overflow-hidden">
+          <a href="#products">
+            <button class="hero-cta px-8 py-4 bg-brand-blue text-white font-medium rounded-full hover:bg-brand-blue/90 transition-all duration-300 translate-y-full opacity-0 shadow-[0_0_20px_rgba(0,150,255,0.3)]">
+              Explore Investment Products
+            </button>
+          </a>
+
+          <a href="#philosophy">
+            <button class="hero-cta px-8 py-4 border border-white/20 text-white font-light rounded-full hover:bg-white/5 transition-all duration-300 translate-y-full opacity-0">
+              Our Investment Philosophy
+            </button>
+          </a>
+        </div>
+      </div>
+
+      <!-- RIGHT: NEW 3D HOLOGRAPHIC VAULT ANIMATION -->
+      <div class="relative flex justify-center lg:justify-end h-[400px] md:h-[500px] perspective-container" id="hero-visualizer">
+        
+        <!-- Subtle Glow behind the 3D object -->
+        <div class="absolute inset-0 bg-gradient-to-tr from-brand-gold/5 via-transparent to-brand-blue/10 rounded-full blur-3xl opacity-50"></div>
+
+        <!-- 3D Scene Wrapper -->
+        <div class="visualizer-wrapper relative w-full h-full">
+            
+            <!-- Central Core (The Wealth) -->
+            <div class="absolute w-24 h-24 md:w-32 md:h-32 rounded-full bg-gradient-to-br from-brand-gold to-brand-orange z-10 anim-float" style="animation: pulse-core 4s infinite ease-in-out; box-shadow: 0 0 60px rgba(255,188,65,0.3);">
+                <!-- Inner reflection -->
+                <div class="absolute inset-0 rounded-full bg-gradient-to-tl from-black/40 to-transparent"></div>
+            </div>
+
+            <!-- Rotating Cylinder Container -->
+            <div class="absolute inset-0 z-20" id="hero-cylinder">
+                
+                <!-- Card 1 (Front-ish) -->
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-44 md:w-40 md:h-56 glass-card rounded-xl flex flex-col p-4 border-l-2 border-l-brand-blue/50"
+                     style="transform: translateZ(80px);">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="w-6 h-6 rounded-full bg-white/5 border border-white/10"></div>
+                        <div class="text-[10px] text-brand-blue font-bold tracking-widest">BTC</div>
+                    </div>
+                    <div class="mt-auto">
+                        <div class="text-xs text-gray-400 mb-1">Allocation</div>
+                        <div class="text-xl font-light text-white">45%</div>
+                    </div>
+                    <!-- Graph Line Decoration -->
+                    <div class="absolute bottom-4 right-4 w-12 h-8">
+                        <svg viewBox="0 0 50 30" class="w-full h-full stroke-brand-blue/50" fill="none" stroke-width="2">
+                            <path d="M0 30 L15 20 L30 25 L50 5" />
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Card 2 (Right-ish) -->
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-44 md:w-40 md:h-56 glass-card rounded-xl flex flex-col p-4 border-l-2 border-l-brand-mint/50"
+                     style="transform: rotateY(120deg) translateZ(80px);">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="w-6 h-6 rounded-full bg-white/5 border border-white/10"></div>
+                        <div class="text-[10px] text-brand-mint font-bold tracking-widest">ETH</div>
+                    </div>
+                    <div class="mt-auto">
+                        <div class="text-xs text-gray-400 mb-1">Allocation</div>
+                        <div class="text-xl font-light text-white">30%</div>
+                    </div>
+                </div>
+
+                <!-- Card 3 (Left-ish) -->
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-44 md:w-40 md:h-56 glass-card rounded-xl flex flex-col p-4 border-l-2 border-l-brand-gold/50"
+                     style="transform: rotateY(240deg) translateZ(80px);">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="w-6 h-6 rounded-full bg-white/5 border border-white/10"></div>
+                        <div class="text-[10px] text-brand-gold font-bold tracking-widest">USDT</div>
+                    </div>
+                    <div class="mt-auto">
+                        <div class="text-xs text-gray-400 mb-1">Stable</div>
+                        <div class="text-xl font-light text-white">25%</div>
+                    </div>
+                </div>
+
+                <!-- Decorative Orbit Ring -->
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 md:w-80 md:h-80 rounded-full border border-white/5 pointer-events-none" style="transform: rotateX(60deg); animation: orbit-slow 20s linear infinite;"></div>
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 md:w-80 md:h-80 rounded-full border border-brand-blue/10 border-dashed pointer-events-none" style="transform: rotateX(60deg) rotateY(45deg); animation: orbit-slow 30s linear infinite reverse;"></div>
+
+            </div>
+            
+            <!-- Floating Particles around the vault -->
+            <div class="absolute w-full h-full pointer-events-none">
+                <div class="absolute top-[20%] right-[30%] w-2 h-2 bg-brand-blue rounded-full opacity-60 animate-pulse"></div>
+                <div class="absolute bottom-[30%] left-[20%] w-1.5 h-1.5 bg-brand-gold rounded-full opacity-60 animate-pulse" style="animation-delay: 0.5s"></div>
+                <div class="absolute top-[40%] right-[10%] w-1 h-1 bg-white rounded-full opacity-40"></div>
+            </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Scroll Indicator -->
+  <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-50 animate-bounce">
+    <span class="text-[10px] uppercase tracking-widest text-white/70">Scroll</span>
+    <div class="w-[1px] h-12 bg-gradient-to-b from-white to-transparent"></div>
+  </div>
+
+</section>
+
+
+    <!-- Product Showcase (Desktop View - Static) -->
+    <section class="relative py-10 px-4 md:px-6 bg-brand-dark -mt-20 z-20">
+        <div class="max-w-7xl mx-auto relative">
+            <!-- Background Glow for Depth -->
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-full bg-gradient-to-r from-brand-blue/5 via-brand-dark/0 to-brand-blue/5 blur-3xl pointer-events-none"></div>
+
+            <!-- Image Container -->
+            <div class="relative group cursor-default">
+                <!-- Subtle Border Glow -->
+                <div class="absolute -inset-[1px] bg-gradient-to-r from-brand-blue/50 to-brand-mint/20 rounded-2xl opacity-30 blur group-hover:opacity-60 transition duration-700"></div>
+                <!-- The Card Frame -->
+                <div class="relative bg-brand-darker rounded-xl overflow-hidden border border-white/5 shadow-[0_20px 60px_-15px_rgba(0,0,0,0.8)] transform group-hover:-translate-y-2 transition-transform duration-500 ease-out">
+                    <!-- PLACEHOLDER IMAGE -->
+                    <img src="https://raw.githubusercontent.com/DannyYo696/svillage/64b7e2a82465aed2352934aec3ba2635b5045770/image%20(2).png" 
+                         alt="Sagebrush Wealth Desktop Interface" 
+                         class="w-full h-auto object-cover opacity-100 transition-opacity duration-500">
+                    <!-- Reflection/Gloss Overlay -->
+                    <div class="absolute inset-0 bg-gradient-to-tr from-white/5 to-transparent pointer-events-none"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+
+    <!-- 2. Philosophy Section -->
+    <section id="philosophy" class="py-24 md:py-32 px-6 bg-brand-darker relative">
+        <div class="max-w-4xl mx-auto">
+            <div class="mb-16 md:mb-20">
+                <h2 class="text-brand-blue text-sm font-semibold tracking-widest uppercase mb-4">Our Philosophy</h2>
+                <h3 class="text-3xl md:text-5xl font-extralight leading-tight">
+                    We exist to bring discipline to an emerging asset class.
+                </h3>
+            </div>
+
+            <div class="space-y-16 md:space-y-24">
+                <div class="philosophy-item grid md:grid-cols-12 gap-6 md:gap-8 items-center opacity-20 transition-opacity duration-700">
+                    <div class="md:col-span-4 text-center md:text-right"><span class="text-5xl md:text-6xl font-light text-brand-blue/30">01</span></div>
+                    <div class="md:col-span-8 border-t md:border-t-0 md:border-l border-white/10 pt-4 md:pt-0 md:pl-8 md:pl-12">
+                        <h4 class="text-xl md:text-2xl font-light text-white mb-2">Regulated Access</h4>
+                        <p class="text-gray-400 font-light text-base md:text-lg">We operate under the oversight of the Virtual Asset Regulatory Authority (VARA), ensuring every product meets strict institutional standards.</p>
+                    </div>
+                </div>
+                <div class="philosophy-item grid md:grid-cols-12 gap-6 md:gap-8 items-center opacity-20 transition-opacity duration-700">
+                    <div class="md:col-span-4 text-center md:text-right"><span class="text-5xl md:text-6xl font-light text-brand-blue/30">02</span></div>
+                    <div class="md:col-span-8 border-t md:border-t-0 md:border-l border-white/10 pt-4 md:pt-0 md:pl-8 md:pl-12">
+                        <h4 class="text-xl md:text-2xl font-light text-white mb-2">Structured Portfolios</h4>
+                        <p class="text-gray-400 font-light text-base md:text-lg">We favor structured portfolio construction over speculative trading, applying traditional wealth management frameworks to digital assets.</p>
+                    </div>
+                </div>
+                <div class="philosophy-item grid md:grid-cols-12 gap-6 md:gap-8 items-center opacity-20 transition-opacity duration-700">
+                    <div class="md:col-span-4 text-center md:text-right"><span class="text-5xl md:text-6xl font-light text-brand-blue/30">03</span></div>
+                    <div class="md:col-span-8 border-t md:border-t-0 md:border-l border-white/10 pt-4 md:pt-0 md:pl-8 md:pl-12">
+                        <h4 class="text-xl md:text-2xl font-light text-white mb-2">Capital Preservation</h4>
+                        <p class="text-gray-400 font-light text-base md:text-lg">Risk management is embedded in our DNA. We prioritize long-term growth alongside rigorous capital protection.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Product Offering (Sticky) -->
+    <section id="products" class="bg-brand-dark relative">
+        <!-- Mobile: 200vh, Desktop: 250vh -->
+        <div class="sticky-scroll-container h-[200vh] md:h-[250vh]">
+            <div class="sticky top-0 h-screen w-full overflow-hidden flex flex-col md:flex-row">
+                <!-- Left Nav -->
+                <div class="w-full md:w-1/3 h-full flex flex-col justify-center border-b md:border-b-0 md:border-r border-white/10 bg-brand-darker/50 backdrop-blur-sm z-20 p-8 md:p-12">
+                    <h2 class="text-3xl md:text-5xl font-extralight text-white mb-6 md:mb-8">Investment<br>Products</h2>
+                    <p class="text-gray-400 font-light mb-8 md:mb-12 text-sm md:text-base">A dual-track approach allowing clients to choose their level of involvement.</p>
+                    <div class="space-y-6" id="product-nav">
+                        <div class="product-nav-item active text-brand-blue text-lg font-medium border-l-2 border-brand-blue pl-4 transition-all">Self-Managed</div>
+                        <div class="product-nav-item text-gray-500 hover:text-white text-lg font-medium border-l-2 border-transparent pl-4 transition-all cursor-pointer">Delegated Management</div>
+                    </div>
+                </div>
+                <!-- Right Content -->
+                <div class="w-full md:w-2/3 h-full relative bg-brand-dark">
+                    <div class="product-panel absolute inset-0 p-8 md:p-24 flex flex-col justify-center opacity-100 transition-opacity duration-300" id="panel-self-managed">
+                        <span class="text-brand-mint text-sm tracking-widest uppercase mb-4">Control</span>
+                        <h3 class="text-3xl md:text-4xl font-light text-white mb-6 md:mb-8">Self-Managed Products</h3>
+                        <div class="space-y-6 md:space-y-8">
+                            <div class="group cursor-pointer">
+                                <h4 class="text-lg md:text-xl text-white group-hover:text-brand-blue transition-colors">Simple Earn</h4>
+                                <p class="text-gray-400 font-light mt-2 text-sm md:text-base">Generate passive returns on eligible digital assets within a regulated environment.</p>
+                                <div class="mt-2 flex items-center gap-2"><span class="px-2 py-1 bg-white/5 rounded text-xs text-gray-300 border border-white/10">Passive Income</span><span class="px-2 py-1 bg-white/5 rounded text-xs text-gray-300 border border-white/10">Low Risk</span></div>
+                            </div>
+                            <div class="w-full h-px bg-white/10"></div>
+                            <div class="group cursor-pointer">
+                                <h4 class="text-lg md:text-xl text-white group-hover:text-brand-blue transition-colors">Staking</h4>
+                                <p class="text-gray-400 font-light mt-2 text-sm md:text-base">Participate in blockchain validation and earn protocol rewards without technical complexity.</p>
+                            </div>
+                            <div class="w-full h-px bg-white/10"></div>
+                            <div class="group cursor-pointer">
+                                <h4 class="text-lg md:text-xl text-white group-hover:text-brand-blue transition-colors">Auto-Invest (DCA)</h4>
+                                <p class="text-gray-400 font-light mt-2 text-sm md:text-base">Discipline-driven systematic investing to reduce market timing risk.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="background-color: #001c16;" class="product-panel absolute inset-0 p-8 md:p-24 flex flex-col justify-center opacity-0 pointer-events-none transition-opacity duration-300" id="panel-delegated">
+                        <span class="text-brand-gold text-sm tracking-widest uppercase mb-4">Expertise</span>
+                        <h3 class="text-3xl md:text-4xl font-light text-white mb-6 md:mb-8">Delegated Investment</h3>
+                        <div class="space-y-6 md:space-y-8">
+                            <div class="group cursor-pointer">
+                                <h4 class="text-lg md:text-xl text-white group-hover:text-brand-gold transition-colors">Portfolio Diversification</h4>
+                                <p class="text-gray-400 font-light mt-2 text-sm md:text-base">Curated multi-asset portfolios constructed around defined risk profiles with ongoing monitoring.</p>
+                                <div class="mt-2 flex items-center gap-2"><span class="px-2 py-1 bg-white/5 rounded text-xs text-gray-300 border border-white/10">Diversified</span></div>
+                            </div>
+                            <div class="w-full h-px bg-white/10"></div>
+                            <div class="group cursor-pointer">
+                                <h4 class="text-lg md:text-xl text-white group-hover:text-brand-gold transition-colors">Capital Preservation</h4>
+                                <p class="text-gray-400 font-light mt-2 text-sm md:text-base">A conservative portfolio prioritizing stability and lower volatility for risk-averse investors.</p>
+                                <div class="mt-2 flex items-center gap-2"><span class="px-2 py-1 bg-white/5 rounded text-xs text-gray-300 border border-white/10">Conservative</span><span class="px-2 py-1 bg-white/5 rounded text-xs text-gray-300 border border-white/10">Stability</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Client Segments -->
+    <section class="py-24 md:py-32 px-6 bg-brand-darker">
+        <div class="max-w-7xl mx-auto">
+            <div class="mb-16 md:mb-20">
+                <h2 class="text-brand-blue text-sm font-semibold tracking-widest uppercase mb-4">Client Segments</h2>
+                <h3 class="text-3xl md:text-5xl font-extralight text-white">Tailored for every tier of investor.</h3>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="client-card group bg-brand-dark p-8 md:p-10 border border-white/5 rounded-lg hover:bg-white/5 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-brand-blue/10 rounded-full blur-3xl -mr-16 -mt-16 transition-all group-hover:bg-brand-blue/20"></div>
+                    <h4 class="text-xl md:text-2xl font-medium text-white mb-4 relative z-10">Retail Clients</h4>
+                    <p class="text-gray-400 font-light leading-relaxed text-sm md:text-base relative z-10">Individuals seeking regulated and guided exposure to digital assets without the complexity.</p>
+                </div>
+                <div class="client-card group bg-brand-dark p-8 md:p-10 border border-white/5 rounded-lg hover:bg-white/5 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-brand-mint/10 rounded-full blur-3xl -mr-16 -mt-16 transition-all group-hover:bg-brand-mint/20"></div>
+                    <h4 class="text-xl md:text-2xl font-medium text-white mb-4 relative z-10">Professional Clients</h4>
+                    <p class="text-gray-400 font-light leading-relaxed text-sm md:text-base relative z-10">High-net-worth individuals and family offices requiring advanced portfolio options.</p>
+                </div>
+                <div class="client-card group bg-brand-dark p-8 md:p-10 border border-white/5 rounded-lg hover:bg-white/5 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-brand-gold/10 rounded-full blur-3xl -mr-16 -mt-16 transition-all group-hover:bg-brand-gold/20"></div>
+                    <h4 class="text-xl md:text-2xl font-medium text-white mb-4 relative z-10">Institutional Clients</h4>
+                    <p class="text-gray-400 font-light leading-relaxed text-sm md:text-base relative z-10">Corporate treasuries and funds seeking compliant investment vehicles.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Compliance & Risk -->
+    <section id="compliance" class="py-24 md:py-32 px-6 bg-brand-dark relative overflow-hidden">
+        
+        <div class="max-w-5xl mx-auto text-center">
+            <h2 class="text-2xl md:text-4xl font-extralight text-white mb-12 md:mb-16">Governance & Compliance First</h2>
+            <div class="grid md:grid-cols-3 gap-8 md:gap-12">
+                <div class="flex flex-col items-center gap-6">
+                    <div class="w-16 h-16 rounded-full border border-brand-blue/30 flex items-center justify-center text-brand-blue">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                    </div>
+                    <h4 class="text-lg md:text-xl text-white">VARA Aligned</h4>
+                    <p class="text-xs md:text-sm text-gray-400 font-light">Incorporated in Dubai World Trade Centre. Operating under Virtual Asset Regulatory Authority oversight.</p>
+                </div>
+                <div class="flex flex-col items-center gap-6">
+                    <div class="w-16 h-16 rounded-full border border-brand-mint/30 flex items-center justify-center text-brand-mint">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    </div>
+                    <h4 class="text-lg md:text-xl text-white">Risk Profiling</h4>
+                    <p class="text-xs md:text-sm text-gray-400 font-light">Portfolio-level risk profiling and conservative product design ensures alignment with client goals.</p>
+                </div>
+                <div class="flex flex-col items-center gap-6">
+                    <div class="w-16 h-16 rounded-full border border-brand-gold/30 flex items-center justify-center text-brand-gold">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                    </div>
+                    <h4 class="text-lg md:text-xl text-white">Institutional Custody</h4>
+                    <p class="text-xs md:text-sm text-gray-400 font-light">Secure asset custody and audit-ready system architecture provide the highest level of asset safety.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. Platform & Technology -->
+    <section class="py-24 md:py-32 px-6 bg-brand-darker overflow-hidden relative">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-12 md:gap-16">
+            
+            <!-- LEFT: Content -->
+            <div class="md:w-1/2 z-10">
+                <h2 class="text-3xl md:text-4xl font-extralight text-white mb-6">Platform & Technology</h2>
+                <p class="text-gray-400 font-light text-base md:text-lg leading-relaxed mb-8">
+                    We operate on a secure white-label technology stack designed for scalability. This allows us to focus on investment strategy and client experience while leveraging proven infrastructure.
+                </p>
+                <ul class="space-y-4 text-sm md:text-base">
+                    <li class="flex items-center gap-3 text-gray-300">
+                        <span class="w-1.5 h-1.5 bg-brand-blue rounded-full"></span>
+                        <span>Secure Custody & Transaction Processing</span>
+                    </li>
+                    <li class="flex items-center gap-3 text-gray-300">
+                        <span class="w-1.5 h-1.5 bg-brand-blue rounded-full"></span>
+                        <span>Institutional-Grade Controls</span>
+                    </li>
+                    <li class="flex items-center gap-3 text-gray-300">
+                        <span class="w-1.5 h-1.5 bg-brand-blue rounded-full"></span>
+                        <span>Scalable Product Deployment</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- RIGHT: 3D Animated Architecture -->
+            <div class="md:w-1/2 w-full relative z-10 perspective-container" id="tech-visualizer">
+                
+                <!-- Background Gradient for the visualizer area -->
+                <div class="absolute inset-0 bg-gradient-to-tr from-brand-blue/5 via-transparent to-brand-mint/5 rounded-full blur-3xl -z-10"></div>
+
+                <div class="relative w-full aspect-square md:aspect-[4/3] glass-panel rounded-2xl overflow-hidden flex items-center justify-center cursor-move group">
+                    
+                    <!-- Grid Background -->
+                    <div class="absolute inset-0 opacity-20" 
+                         style="background-image: linear-gradient(#ffffff 1px, transparent 1px), linear-gradient(90deg, #ffffff 1px, transparent 1px); background-size: 40px 40px; transform: perspective(500px) rotateX(60deg) translateY(-100px) scale(2);">
+                    </div>
+
+                    <!-- The 3D Stack Wrapper -->
+                    <div class="visualizer-wrapper relative w-64 h-64 md:w-80 md:h-80 flex items-center justify-center">
+                        
+                        <!-- Layer 1: Outer Orbit (Scalability/Network) -->
+                        <div class="orbit-layer absolute w-full h-full rounded-full border border-white/10 animate-[spin_20s_linear_infinite]">
+                            <div class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 bg-brand-blue rounded-full anim-pulse shadow-[0_0_10px_#0096FF]"></div>
+                            <div class="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-2 h-2 bg-brand-blue/50 rounded-full"></div>
+                            <div class="absolute top-1/2 left-0 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 bg-brand-mint rounded-full anim-pulse shadow-[0_0_10px_#B8FCBF]" style="animation-delay: 1s;"></div>
+                            <div class="absolute top-1/2 right-0 translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 bg-brand-mint/50 rounded-full"></div>
+                        </div>
+
+                        <!-- Layer 2: Middle Ring (Security/Custody) -->
+                        <div class="absolute w-[70%] h-[70%] rounded-full border border-brand-gold/20 border-dashed animate-[spin_15s_linear_infinite_reverse] flex items-center justify-center">
+                            <div class="absolute w-3/4 h-3/4 rounded-full border border-white/5"></div>
+                        </div>
+
+                        <!-- Layer 3: Inner Hexagon (Core Tech) -->
+                        <div class="absolute w-[40%] h-[40%] glass-card rounded-lg border border-brand-blue/30 shadow-[0_0_30px_rgba(0,150,255,0.15)] anim-float flex items-center justify-center z-20">
+                            <!-- SVG Icon inside core -->
+                            <svg class="w-8 h-8 md:w-10 md:h-10 text-brand-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                            </svg>
+                        </div>
+
+                        <!-- Data Particles Floating in 3D space -->
+                        <div class="absolute w-full h-full particle-container pointer-events-none">
+                            <div class="particle absolute top-[20%] right-[10%] w-1 h-1 bg-white rounded-full opacity-50" style="transform: translateZ(30px)"></div>
+                            <div class="particle absolute bottom-[30%] left-[15%] w-1 h-1 bg-brand-gold rounded-full opacity-50" style="transform: translateZ(-30px)"></div>
+                            <div class="particle absolute top-[40%] left-[40%] w-1.5 h-1.5 bg-brand-blue rounded-full opacity-30" style="transform: translateZ(20px)"></div>
+                        </div>
+
+                    </div>
+
+                    <!-- Overlay Text/Gloss -->
+                    <div class="absolute bottom-4 right-6 text-right pointer-events-none">
+                        <p class="text-[10px] uppercase tracking-[0.2em] text-white/30">Secure Vault Active</p>
+                    </div>
+                    
+                    <!-- Interactive Hint -->
+                    <div class="absolute bottom-6 left-1/2 -translate-x-1/2 text-[10px] text-white/20 uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">
+                        Drag to rotate
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. Final CTA -->
+    <section id="contact" class="py-24 md:py-32 px-6 bg-brand-dark relative overflow-hidden">
+        <div class="max-w-4xl mx-auto text-center relative z-10">
+            <h2 class="text-4xl md:text-6xl lg:text-7xl font-extralight text-white mb-8 leading-tight">Digital Asset Investing,<br>Built Like Wealth Management.</h2>
+            <p class="text-lg md:text-xl text-gray-400 font-light mb-10 md:mb-12 max-w-2xl mx-auto">Experience the discipline of traditional finance with the growth potential of digital assets.</p>
+            <div class="flex flex-col md:flex-row justify-center gap-6">
+                <button class="px-8 md:px-10 py-4 md:py-5 bg-brand-mint text-brand-darker font-semibold rounded-full hover:bg-white transition-all duration-300 transform hover:scale-105 shadow-[0_0_30px_rgba(184,252,191,0.2)]">Get Started</button>
+            </div>
+        </div>
+        <div class="absolute bottom-0 left-0 w-full h-32 bg-gradient-to-t from-brand-darker to-transparent pointer-events-none"></div>
+    </section>
+
+    <!-- RESPONSIVE FOOTER -->
+    <footer id="footer" class="bg-brand-darker relative pt-16 md:pt-24 pb-8 md:pb-12 overflow-hidden border-t border-white/5">
+        <!-- Marquee -->
+        <div class="w-full overflow-hidden mb-12 md:mb-20 opacity-50 mix-blend-screen">
+            <div class="marquee whitespace-nowrap flex gap-8 md:gap-12 animate-scroll-left">
+                <span class="text-4xl md:text-6xl lg:text-8xl font-extralight text-transparent stroke-text uppercase tracking-tighter">Regulated</span>
+                <span class="text-4xl md:text-6xl lg:text-8xl font-extralight text-white/20 uppercase tracking-tighter">•</span>
+                <span class="text-4xl md:text-6xl lg:text-8xl font-extralight text-transparent stroke-text uppercase tracking-tighter">Dubai</span>
+                <span class="text-4xl md:text-6xl lg:text-8xl font-extralight text-white/20 uppercase tracking-tighter">•</span>
+                <span class="text-4xl md:text-6xl lg:text-8xl font-extralight text-transparent stroke-text uppercase tracking-tighter">Sagebrush</span>
+                <span class="text-4xl md:text-6xl lg:text-8xl font-extralight text-white/20 uppercase tracking-tighter">•</span>
+                <span class="text-4xl md:text-6xl lg:text-8xl font-extralight text-transparent stroke-text uppercase tracking-tighter">Wealth</span>
+                <span class="text-4xl md:text-6xl lg:text-8xl font-extralight text-white/20 uppercase tracking-tighter">•</span>
+                <span class="text-4xl md:text-6xl lg:text-8xl font-extralight text-transparent stroke-text uppercase tracking-tighter">Future</span>
+            </div>
+            <div class="marquee whitespace-nowrap flex gap-8 md:gap-12 animate-scroll-left absolute top-0 left-0">
+                <span class="text-4xl md:text-6xl lg:text-8xl font-extralight text-transparent stroke-text uppercase tracking-tighter">Regulated</span>
+                <span class="text-4xl md:text-6xl lg:text-8xl font-extralight text-white/20 uppercase tracking-tighter">•</span>
+                <span class="text-4xl md:text-6xl lg:text-8xl font-extralight text-transparent stroke-text uppercase tracking-tighter">Dubai</span>
+                <span class="text-4xl md:text-6xl lg:text-8xl font-extralight text-white/20 uppercase tracking-tighter">•</span>
+                <span class="text-4xl md:text-6xl lg:text-8xl font-extralight text-transparent stroke-text uppercase tracking-tighter">Sagebrush</span>
+                <span class="text-4xl md:text-6xl lg:text-8xl font-extralight text-white/20 uppercase tracking-tighter">•</span>
+                <span class="text-4xl md:text-6xl lg:text-8xl font-extralight text-transparent stroke-text uppercase tracking-tighter">Wealth</span>
+                <span class="text-4xl md:text-6xl lg:text-8xl font-extralight text-white/20 uppercase tracking-tighter">•</span>
+                <span class="text-4xl md:text-6xl lg:text-8xl font-extralight text-transparent stroke-text uppercase tracking-tighter">Future</span>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-12 gap-12 relative">
+            
+            <!-- Address Column -->
+            <div class="md:col-span-8 text-center md:text-left mb-8 md:mb-0">
+                <div class="hidden md:block absolute -top-12 -left-6 w-24 h-24 border border-brand-blue/20 rounded-full"></div>
+                <!-- Typography scaled for mobile: text-3xl on mobile, text-7xl on desktop -->
+                <h3 class="text-3xl md:text-6xl lg:text-7xl font-extralight text-white leading-[1.2] tracking-tight">
+                    Unit 05.36,<br>
+                    The Convention Tower,<br>
+                    <span class="text-brand-blue font-normal">Dubai World Trade Centre</span>
+                </h3>
+                <div class="mt-8 flex flex-col md:flex-row gap-2 text-gray-500 font-light text-xs md:text-sm justify-center md:justify-start">
+                    <p>Dubai, United Arab Emirates</p>
+                    <span class="hidden md:inline">•</span>
+                    <p>info@sagebrushwealth.com</p>
+                </div>
+            </div>
+
+            <!-- Nav Column -->
+            <div class="md:col-span-4 flex flex-col justify-between items-center md:items-start md:items-end border-t md:border-t-0 pt-8 md:pt-0 md:pl-12 border-white/10">
+                
+                <div class="space-y-6 text-center md:text-right mb-8">
+                    <p class="text-brand-blue text-xs tracking-widest uppercase font-semibold mb-4">Navigation</p>
+                    <div class="flex flex-col space-y-3 items-center md:items-end">
+                        <a href="#philosophy" class="text-lg md:text-xl text-gray-400 hover:text-white hover:translate-x-[-5px] transition-all duration-300">Philosophy</a>
+                        <a href="#products" class="text-lg md:text-xl text-gray-400 hover:text-white hover:translate-x-[-5px] transition-all duration-300">Products</a>
+                        <a href="#compliance" class="text-lg md:text-xl text-gray-400 hover:text-white hover:translate-x-[-5px] transition-all duration-300">Compliance</a>
+                    </div>
+                </div>
+
+                <!-- Social & Legal -->
+                <div class="flex flex-col items-center md:items-end gap-4">
+                    <div class="flex gap-4">
+                        <a href="#" class="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center text-white/50 hover:bg-white hover:text-brand-dark transition-all duration-300"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/></svg></a>
+                        <a href="#" class="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center text-white/50 hover:bg-white hover:text-brand-dark transition-all duration-300"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg></a>
+                    </div>
+                    <div class="text-xs text-gray-600 font-light tracking-wide mt-4">
+                        <a href="#" class="hover:text-white transition-colors">Privacy Policy</a>
+                        <span class="mx-2">/</span>
+                        <a href="#" class="hover:text-white transition-colors">Terms of Service</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bottom Copyright -->
+        <div class="mt-12 md:mt-20 border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center px-6 max-w-7xl mx-auto text-gray-600 text-xs font-light text-center md:text-left">
+            <p>© 2023 Sagebrush Wealth FZE. All rights reserved.</p>
+            
+        </div>
+    </footer>
+
+    <!-- Animations Script -->
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Hero Animations
+        const heroTimeline = gsap.timeline();
+        heroTimeline.to(".hero-title", { y: 0, opacity: 1, duration: 1.2, ease: "power3.out" })
+        .to(".hero-subtitle", { y: 0, opacity: 1, duration: 1.2, ease: "power3.out" }, "-=0.8")
+        .to(".hero-cta", { y: 0, opacity: 1, stagger: 0.1, duration: 1, ease: "power2.out" }, "-=0.8");
+
+        // --- HERO 3D INTERACTION ---
+        const heroVisualizer = document.getElementById('hero-visualizer');
+        const heroCylinder = document.getElementById('hero-cylinder');
+        const heroWrapper = heroVisualizer.querySelector('.visualizer-wrapper');
+        
+        if (heroVisualizer && heroWrapper) {
+            // Mouse interaction for 3D tilt
+            heroVisualizer.addEventListener('mousemove', (e) => {
+                const rect = heroVisualizer.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                // Calculate rotation based on mouse position relative to center
+                const xRotation = -((y - rect.height / 2) / rect.height * 20); // Max 20deg tilt
+                const yRotation = (x - rect.width / 2) / rect.width * 20;
+
+                gsap.to(heroWrapper, {
+                    duration: 0.5,
+                    rotationX: xRotation,
+                    rotationY: yRotation,
+                    ease: "power1.out",
+                    transformPerspective: 1000,
+                    transformOrigin: "center center"
+                });
+            });
+
+            // Reset on mouse leave
+            heroVisualizer.addEventListener('mouseleave', () => {
+                gsap.to(heroWrapper, {
+                    duration: 1,
+                    rotationX: 0,
+                    rotationY: 0,
+                    ease: "elastic.out(1, 0.5)"
+                });
+            });
+
+            // Infinite rotation of the cylinder via GSAP for smoother control over CSS
+            gsap.to(heroCylinder, {
+                rotationY: 360,
+                duration: 20,
+                repeat: -1,
+                ease: "none"
+            });
+        }
+
+        // Philosophy Section
+        const philosophyItems = document.querySelectorAll('.philosophy-item');
+        philosophyItems.forEach((item, index) => {
+            gsap.to(item, {
+                scrollTrigger: { trigger: item, start: "top 80%", end: "top 50%", scrub: true },
+                opacity: 1, duration: 1
+            });
+        });
+
+        // Sticky Product Section
+        const stickyContainer = document.querySelector('.sticky-scroll-container');
+        const navItems = document.querySelectorAll('.product-nav-item');
+        const panelSelf = document.getElementById('panel-self-managed');
+        const panelDelegated = document.getElementById('panel-delegated');
+
+        ScrollTrigger.create({
+            trigger: stickyContainer, start: "top top", end: "bottom bottom",
+            onUpdate: (self) => {
+                const progress = self.progress;
+                if (progress < 0.5) {
+                    navItems[0].classList.add('text-brand-blue', 'border-brand-blue');
+                    navItems[0].classList.remove('text-gray-500', 'border-transparent');
+                    navItems[1].classList.remove('text-brand-gold', 'border-brand-gold');
+                    navItems[1].classList.add('text-gray-500', 'border-transparent');
+                    panelSelf.classList.remove('opacity-0', 'pointer-events-none');
+                    panelSelf.classList.add('opacity-100');
+                    panelDelegated.classList.add('opacity-0', 'pointer-events-none');
+                    panelDelegated.classList.remove('opacity-100');
+                } else {
+                    navItems[0].classList.remove('text-brand-blue', 'border-brand-blue');
+                    navItems[0].classList.add('text-gray-500', 'border-transparent');
+                    navItems[1].classList.add('text-brand-gold', 'border-brand-gold');
+                    navItems[1].classList.remove('text-gray-500', 'border-transparent');
+                    panelSelf.classList.add('opacity-0', 'pointer-events-none');
+                    panelSelf.classList.remove('opacity-100');
+                    panelDelegated.classList.remove('opacity-0', 'pointer-events-none');
+                    panelDelegated.classList.add('opacity-100');
+                }
+            }
+        });
+
+        // General Fade In (Excludes Sticky, Hero, and Image Section)
+        gsap.utils.toArray('section').forEach(section => {
+            if(!section.classList.contains('sticky-scroll-container') && !section.classList.contains('min-h-screen')) {
+                gsap.from(section.children, {
+                    scrollTrigger: { trigger: section, start: "top 85%" },
+                    y: 30, opacity: 0, duration: 0.8, stagger: 0.1, ease: "power2.out"
+                });
+            }
+        });
+
+        // Navbar
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('py-3'); navbar.classList.remove('py-5');
+            } else {
+                navbar.classList.add('py-5'); navbar.classList.remove('py-3');
+            }
+        });
+
+        // --- TECH VISUALIZER PARALLAX ---
+        const techVisualizer = document.getElementById('tech-visualizer');
+        const techStack = document.querySelector('.visualizer-wrapper'); // Selector is class based in HTML
+        
+        if (techVisualizer && techStack) {
+            techVisualizer.addEventListener('mousemove', (e) => {
+                const rect = techVisualizer.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const xRotation = -((y - rect.height / 2) / rect.height * 40);
+                const yRotation = (x - rect.width / 2) / rect.width * 40;
+
+                gsap.to(techStack, {
+                    duration: 0.5,
+                    rotationX: xRotation,
+                    rotationY: yRotation,
+                    ease: "power1.out",
+                    transformPerspective: 1000,
+                    transformOrigin: "center center"
+                });
+            });
+
+            techVisualizer.addEventListener('mouseleave', () => {
+                gsap.to(techStack, {
+                    duration: 1,
+                    rotationX: 0,
+                    rotationY: 0,
+                    ease: "elastic.out(1, 0.5)"
+                });
+            });
+        }
+    </script>
+    <style>
+        @keyframes scroll-left { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        .animate-scroll-left { animation: scroll-left 20s linear infinite; }
+        .stroke-text { -webkit-text-stroke: 1px rgba(255, 255, 255, 0.3); color: transparent; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes orbit-slow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</body>
+</html>
